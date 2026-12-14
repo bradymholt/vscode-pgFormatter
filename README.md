@@ -1,4 +1,4 @@
-# pgFormatter [![Marketplace Installs](https://img.shields.io/visual-studio-marketplace/i/bradymholt.pgformatter.svg)](https://marketplace.visualstudio.com/items?itemName=bradymholt.pgformatter#overview) 
+# pgFormatter [![Marketplace Installs](https://vsmarketplacebadges.dev/installs-short/bradymholt.pgformatter.svg)](https://marketplace.visualstudio.com/items?itemName=bradymholt.pgformatter#overview) 
 
 <img align="left" src="https://user-images.githubusercontent.com/759811/210273710-b13913e2-0a71-4d9d-94da-1fe538b8a73e.gif"/>
 
@@ -37,27 +37,35 @@ pgFormatter also works with the `"editor.formatOnSave": true` setting so that wh
 
 This extension has the following configuration settings:
 
-* `pgFormatter.spaces` - Number of spaces to indent the code (Default: 2 or from `editor.tabSize` option)
-* `pgFormatter.tabs` - Use tabs to indent code instead of spaces (Default: false or from `editor.insertSpaces` configuration)
-* `pgFormatter.commaStart` - Use preceding comma in parameter list (Default: `false`)
-* `pgFormatter.commaBreak` - In insert statement, add a newline after each comma (Default: `false`)
-* `pgFormatter.commaEnd` - Use trailing comma in parameter list (Default: `true`)
-* `pgFormatter.noComment` - Remove any comments (Default: `false`)
-* `pgFormatter.noGrouping` - Add a newline between statements in transaction regroupement (Default: `false`)
-* `pgFormatter.noExtraLine` - Do not add an extra empty line at end of the output (Default: `false`)
-* `pgFormatter.keepNewline` - Preserve empty lines (Default: `false`)
-* `pgFormatter.functionCase` - Case of the function names (Options: ["unchanged", "lowercase", "uppercase", "capitalize"]; Default: `"unchanged"`)
-* `pgFormatter.keywordCase` - Case used for reserved keywords (Options: ["unchanged", "lowercase", "uppercase", "capitalize"]; Default: `"uppercase"`)
-* `pgFormatter.typeCase` - Case used for data types (Options: ["unchanged", "lowercase", "uppercase", "capitalize"]; Default: `"lowercase"`)
-* `pgFormatter.formatType` - Use another formatting type for some statements (Default: `false`)
-* `pgFormatter.wrapLimit` - Wrap queries at a certain length
-* `pgFormatter.wrapComment` - When wrapLimit is specified, comments will be wrapped too (Default: `false`)
-* `pgFormatter.placeholder` - Regex to find code that must not be changed
-* `pgFormatter.extraFunction` - Path to file containing a list of function names to use the same formatting as PostgreSQL internal functions
-* `pgFormatter.noSpaceFunction` - Remove the space character between a function call and the open parenthesis that follows (Default: `true`)
-* `pgFormatter.pgFormatterPath` - Path to custom pg_format version
-* `pgFormatter.perlBinPath` - The path to the perl executable (Default: `"perl"`)
-* `pgFormatter.configFile` - The _absolute_ path to a [pg_format config file](https://github.com/darold/pgFormatter/blob/master/README).  You can use a VS Code path variable to help resolve the absolute path (example: `${workspaceFolder}/pg_format.conf`).  Note: The default settings for this extension may override some config in this file but you can specify a setting value to `null` to avoid this.  For example, if you want to use `no-space-function` config in a pg_format.conf file and do not want the extension default to override it, you can specify `"pgFormatter.noSpaceFunction": null` in your VS Code settings.
+| Setting | Default | Description |
+| --- | --- | --- |
+| `pgFormatter.spaces` | `editor.tabSize`, or 2 | Number of spaces to indent the code |
+| `pgFormatter.tabs` | from `editor.insertSpaces` | Use tabs to indent code instead of spaces |
+| `pgFormatter.commaStart` | `false` | Use preceding comma in parameter list |
+| `pgFormatter.commaBreak` | `false` | In insert statement, add a newline after each comma |
+| `pgFormatter.commaEnd` | `true` | Use trailing comma in parameter list |
+| `pgFormatter.noComment` | `false` | Remove any comments |
+| `pgFormatter.noGrouping` | `false` | Add a newline between statements in transaction regroupement |
+| `pgFormatter.noExtraLine` | `false` | Do not add an extra empty line at end of the output |
+| `pgFormatter.keepNewline` | `false` | Preserve empty lines |
+| `pgFormatter.functionCase` | `"unchanged"` | Case of function names\* |
+| `pgFormatter.keywordCase` | `"uppercase"` | Case of reserved keywords\* |
+| `pgFormatter.typeCase` | `"lowercase"` | Case of data types\* |
+| `pgFormatter.formatType` | `false` | Use another formatting type for some statements |
+| `pgFormatter.wrapLimit` | | Wrap queries at a certain length |
+| `pgFormatter.wrapComment` | `false` | When `wrapLimit` is specified, comments will be wrapped too |
+| `pgFormatter.placeholder` | | Regex to find code that must not be changed |
+| `pgFormatter.extraFunction` | | Path to file containing a list of function names to use the same formatting as PostgreSQL internal functions |
+| `pgFormatter.noSpaceFunction` | `true` | Remove the space character between a function call and the open parenthesis that follows |
+| `pgFormatter.pgFormatterPath` | | Path to custom pg_format version |
+| `pgFormatter.perlBinPath` | `"perl"` | The path to the perl executable |
+| `pgFormatter.configFile` | | The _absolute_ path to a [pg_format config file](https://github.com/darold/pgFormatter/blob/master/README) (see below) |
+
+\* One of `"unchanged"`, `"lowercase"`, `"uppercase"` or `"capitalize"`.
+
+#### Using a pg_format config file
+
+You can use a VS Code path variable to help resolve the absolute path in `pgFormatter.configFile` (example: `${workspaceFolder}/pg_format.conf`). The default settings for this extension may override some config in this file, but you can set a setting to `null` to avoid this. For example, to use the `no-space-function` config from a pg_format.conf file without the extension default overriding it, specify `"pgFormatter.noSpaceFunction": null` in your VS Code settings.
 
 ### Ignoring Files
 

@@ -16,13 +16,13 @@ export function getFormattedText(
   text: string,
   config: vscode.WorkspaceConfiguration,
   options: vscode.FormattingOptions
-): string {
+): string | undefined {
   try {
-    let formattingOptions: IOptions = <any>Object.assign({}, config);
+    const formattingOptions: IOptions = <any>Object.assign({}, config);
 
     // maxLength support has been removed and the following prevents
     // old settings from using it
-    formattingOptions.maxLength = null;
+    formattingOptions.maxLength = undefined;
 
     // Convert option strings to enums
     if (config.functionCase != null) {
@@ -61,7 +61,7 @@ export function getFormattedText(
     }
 
     addToOutput(`Formatting with options ${JSON.stringify(formattingOptions)}:`);
-    let formatted = formatSql(text, formattingOptions);
+    const formatted = formatSql(text, formattingOptions);
     return formatted;
   } catch (err) {
     addToOutput(`ERROR: ${err}`);
@@ -85,19 +85,19 @@ export function activate(context: vscode.ExtensionContext) {
 export async function provideDocumentFormattingEdits(
   document: vscode.TextDocument,
   options: vscode.FormattingOptions,
-  token: vscode.CancellationToken
+  _token: vscode.CancellationToken
 ): Promise<vscode.TextEdit[]> {
   const edits: vscode.TextEdit[] = [];
 
   if (document.lineCount >= 1) {
-    let firstLine = document.lineAt(0);
+    const firstLine = document.lineAt(0);
     if (firstLine.text.indexOf("pgFormatter-ignore") == -1) {
       // check for ignore text
 
       const text = document.getText();
-      let config = vscode.workspace.getConfiguration("pgFormatter", vscode.window.activeTextEditor.document.uri);
+      const config = vscode.workspace.getConfiguration("pgFormatter", document.uri);
 
-      let formattedText = getFormattedText(text, config, options);
+      const formattedText = getFormattedText(text, config, options);
       if (formattedText && formattedText.length > 0) {
         // Do not replace if formatted is empty
         edits.push(vscode.TextEdit.replace(fullDocumentRange(document), formattedText));
