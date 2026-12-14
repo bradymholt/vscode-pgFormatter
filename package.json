@@ -37,9 +37,7 @@
     "url": "https://github.com/bradymholt/vscode-pgFormatter/issues"
   },
   "activationEvents": [
-    "onLanguage:sql",
-    "onLanguage:pgsql",
-    "onLanguage:postgres"
+    "onLanguage:pgsql"
   ],
   "main": "./out/extension",
   "contributes": {
