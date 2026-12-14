@@ -8,7 +8,7 @@
     "outDir": "out",
     "rootDir": "src",
     "sourceMap": true,
-    "strict": false
+    "strict": true
   },
   "include": ["src"]
 }

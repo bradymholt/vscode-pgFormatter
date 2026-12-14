@@ -1,155 +1,90 @@
 import * as vscode from "vscode";
-import { basename, dirname, extname, join, relative, sep } from "path";
+import { basename, dirname, extname, relative, sep } from "path";
 
 export function substituteVariables(value: string): string {
-  if (value?.includes("${workspaceFolder}")) {
-    value = value.replace(/\${workspaceFolder}/g, getWorkspaceFolder());
-  }
-
-  if (value?.includes("${workspaceFolderBasename}")) {
-    value = value.replace(
-      /\${workspaceFolderBasename}/g,
-      basename(getWorkspaceFolder())
-    );
-  }
-
-  if (value?.includes("${file}")) {
-    value = value.replace(/\${file}/g, getFile());
-  }
-
-  if (value?.includes("${relativeFile}")) {
-    value = value.replace(/\${relativeFile}/g, getRelativeFile());
-  }
-
-  if (value?.includes("${relativeFileDirname}")) {
-    value = value.replace(/\${relativeFileDirname}/g, getRelativeFileDirname());
-  }
-
-  if (value?.includes("${fileBasename}")) {
-    value = value.replace(/\${fileBasename}/g, getFileBasename());
-  }
-
-  if (value?.includes("${fileBasenameNoExtension}")) {
-    value = value.replace(
-      /\${fileBasenameNoExtension}/g,
-      getFileBasenameNoExtension()
-    );
-  }
-
-  if (value?.includes("${fileDirname}")) {
-    value = value.replace(/\${fileDirname}/g, getFileDirname());
-  }
-
-  if (value?.includes("${fileExtname}")) {
-    value = value.replace(/\${fileExtname}/g, getFileExtname());
-  }
-
-  if (value?.includes("${cwd}")) {
-    value = value.replace(/\${cwd}/g, process.cwd());
-  }
-
-  if (value?.includes("${lineNumber}")) {
+  value = replaceVariable(value, "workspaceFolder", getWorkspaceFolder);
+  value = replaceVariable(value, "workspaceFolderBasename", () => mapDefined(getWorkspaceFolder(), basename));
+  value = replaceVariable(value, "file", getFile);
+  value = replaceVariable(value, "relativeFile", getRelativeFile);
+  value = replaceVariable(value, "relativeFileDirname", () => mapDefined(getRelativeFile(), dirname));
+  value = replaceVariable(value, "fileBasename", () => mapDefined(getFile(), (f) => basename(f)));
+  value = replaceVariable(value, "fileBasenameNoExtension", () => mapDefined(getFile(), (f) => basename(f, extname(f))));
+  value = replaceVariable(value, "fileDirname", () => mapDefined(getFile(), dirname));
+  value = replaceVariable(value, "fileExtname", () => mapDefined(getFile(), extname));
+  value = replaceVariable(value, "cwd", () => process.cwd());
+  value = replaceVariable(value, "lineNumber", () => {
     const lineNumber = getLineNumber();
-
-    if (lineNumber && parseInt(lineNumber)) {
-      value = value.replace(/\${lineNumber}/g, getLineNumber());
-    }
-  }
-
-  if (value?.includes("${selectedText}")) {
-    const selectedText = getSelection().join();
-
-    if (selectedText) {
-      value = value.replace(/\${selectedText}/g, selectedText);
-    }
-  }
-
-  if (value?.includes("${execPath}")) {
-    value = value.replace(/\${execPath}/g, process.execPath);
-  }
-
-  if (value?.includes("${pathSeparator}")) {
-    value = value.replace(/\${pathSeparator}/g, sep);
-  }
-
+    return lineNumber && parseInt(lineNumber) ? lineNumber : undefined;
+  });
+  value = replaceVariable(value, "selectedText", () => getSelection()?.join() || undefined);
+  value = replaceVariable(value, "execPath", () => process.execPath);
+  value = replaceVariable(value, "pathSeparator", () => sep);
   return value;
 }
 
-function getFile(): string {
+function replaceVariable(value: string, name: string, resolve: () => string | undefined): string {
+  const token = `\${${name}}`;
+  if (!value?.includes(token)) {
+    return value;
+  }
+
+  const resolved = resolve();
+  return resolved === undefined ? value : value.replaceAll(token, () => resolved);
+}
+
+function mapDefined(value: string | undefined, fn: (value: string) => string): string | undefined {
+  return value === undefined ? undefined : fn(value);
+}
+
+function getFile(): string | undefined {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
     vscode.window.showWarningMessage("No open editors");
-    return;
+    return undefined;
   }
 
   return editor.document.uri.fsPath;
 }
 
-function getRelativeFile(): string {
+function getRelativeFile(): string | undefined {
   const workspaceFolder = getWorkspaceFolder();
+  const file = getFile();
 
-  return relative(workspaceFolder, getFile());
+  return workspaceFolder === undefined || file === undefined ? undefined : relative(workspaceFolder, file);
 }
 
-function getRelativeFileDirname(): string {
-  return dirname(getRelativeFile());
-}
-
-function getFileBasename(): string {
-  return basename(getFile());
-}
-
-function getFileBasenameNoExtension(): string {
-  return basename(getFile(), getFileExtname());
-}
-
-function getFileDirname(): string {
-  return dirname(getFile());
-}
-
-function getFileExtname(): string {
-  return extname(getFile());
-}
-
-function getLineNumber(): string {
+function getLineNumber(): string | undefined {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
     vscode.window.showWarningMessage("No open editors");
-    return;
+    return undefined;
   }
 
   return String(editor.selection.active.line);
 }
 
-function getSelection(): string[] {
-  return vscode.window.activeTextEditor.selections.map((selection) => {
-    return vscode.window.activeTextEditor.document.getText(
-      new vscode.Range(
-        selection.start.line,
-        selection.start.character,
-        selection.end.line,
-        selection.end.character
-      )
-    );
-  });
+function getSelection(): string[] | undefined {
+  const editor = vscode.window.activeTextEditor;
+
+  return editor?.selections.map((selection) => editor.document.getText(selection));
 }
 
-function getWorkspaceFolder(appendPath = ""): null | string {
+function getWorkspaceFolder(): string | undefined {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
     vscode.window.showWarningMessage("No open editors");
-    return;
+    return undefined;
   }
 
-  const { uri } = vscode.workspace.getWorkspaceFolder(editor?.document?.uri);
+  const fsPath = vscode.workspace.getWorkspaceFolder(editor.document.uri)?.uri.fsPath;
 
-  if (!uri.fsPath?.length) {
+  if (!fsPath) {
     vscode.window.showWarningMessage("No open workspaces");
-    return;
+    return undefined;
   }
 
-  return appendPath?.length ? join(uri.fsPath, appendPath) : uri.fsPath;
+  return fsPath;
 }

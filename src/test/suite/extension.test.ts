@@ -6,6 +6,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { mockupDocument } from "../util";
+import { substituteVariables } from "../../configUtilities";
 // import * as myExtension from '../../extension';
 
 suite("Extension Tests", () => {
@@ -121,7 +122,7 @@ select id, first_name from people
     const edits = await extension.provideDocumentFormattingEdits(
       document,
       <extension.FormattingOptions>{ tabSize: 8 },
-      null
+      new vscode.CancellationTokenSource().token
     );
 
     assert.strictEqual(edits.length, 0);
@@ -132,9 +133,13 @@ select id, first_name from people
     const edits = await extension.provideDocumentFormattingEdits(
       mockupDocument("select id from people"),
       <extension.FormattingOptions>{ tabSize: 4 },
-      null
+      new vscode.CancellationTokenSource().token
     );
 
     assert.strictEqual(edits.length, 1);
+  });
+
+  test("leaves editor variables unresolved without an active editor", () => {
+    assert.strictEqual(substituteVariables("${workspaceFolder}/pg_format"), "${workspaceFolder}/pg_format");
   });
 });

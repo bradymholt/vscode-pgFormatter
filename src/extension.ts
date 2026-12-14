@@ -16,13 +16,13 @@ export function getFormattedText(
   text: string,
   config: vscode.WorkspaceConfiguration,
   options: vscode.FormattingOptions
-): string {
+): string | undefined {
   try {
     const formattingOptions: IOptions = <any>Object.assign({}, config);
 
     // maxLength support has been removed and the following prevents
     // old settings from using it
-    formattingOptions.maxLength = null;
+    formattingOptions.maxLength = undefined;
 
     // Convert option strings to enums
     if (config.functionCase != null) {
