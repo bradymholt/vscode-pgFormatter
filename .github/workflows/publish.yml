@@ -1,44 +1,41 @@
 name: Publish
 on:
+  push:
+    branches:
+    - main
+    paths:
+    - package.json
   workflow_dispatch:
-    inputs:
-      version_type:
-        type: choice
-        description: Version type
-        default: minor
-        options:
-        - major
-        - minor
-        - patch
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
 jobs:
   publish:
-    runs-on: macOS-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: refs/heads/main
-      - name: Setup git repo
+      - name: Check for an unreleased version
+        id: version
         run: |
-          git config user.name $GITHUB_ACTOR
-          git config user.email gh-actions-${GITHUB_ACTOR}@github.com
-          git remote add gh-origin https://${GITHUB_ACTOR}:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          tag="v$(node -p 'require("./package.json").version')"
+          echo "tag=$tag" >> $GITHUB_OUTPUT
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag is already released."
+            echo "release=false" >> $GITHUB_OUTPUT
+          else
+            echo "release=true" >> $GITHUB_OUTPUT
+          fi
       - uses: actions/setup-node@v6
+        if: steps.version.outputs.release == 'true'
         with:
           node-version: 22
-          registry-url: "https://registry.npmjs.org"
       - run: npm ci
-      - run: npm test
-      - name: Version
-        run: |
-          npm version ${{ github.event.inputs.version_type }} --force -m "Version %s"
-      - name: Push release commit and tag to GitHub
-        id: push
-        run: |
-          git push gh-origin HEAD:main --tags
-          echo "tag-name=$(git describe --tags --abbrev=0)" >> $GITHUB_OUTPUT
+        if: steps.version.outputs.release == 'true'
       - name: Publish to Visual Studio Marketplace
+        if: steps.version.outputs.release == 'true'
         run: npm run vscode:publish
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -46,14 +43,17 @@ jobs:
         if: failure()
         with:
           name: npm-logs
-          path: ~/.npm/_logs      
+          path: ~/.npm/_logs
       - name: Create a Release
         id: create-release
+        if: steps.version.outputs.release == 'true'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.push.outputs.tag-name }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
       - name: Comment on PRs with link to release they are included in
+        if: steps.version.outputs.release == 'true'
         uses: actions/github-script@v9
         env:
           RELEASE_ID: ${{ steps.create-release.outputs.id }}
@@ -79,4 +79,3 @@ jobs:
                 body: `The changes in PR were just released in [${release.name}](https://github.com/${context.repo.owner}/${context.repo.repo}/releases/tag/${release.tag_name}) 🎉.`
               })
             }
-          

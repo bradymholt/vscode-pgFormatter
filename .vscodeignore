@@ -10,3 +10,4 @@ tsconfig.json
 vsc-extension-quickstart.md
 RELEASING.md
 eslint.config.mjs
+scripts/**

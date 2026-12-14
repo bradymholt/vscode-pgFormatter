@@ -206,7 +206,8 @@
     "test": "vscode-test",
     "vscode:prepublish": "npm run compile",
     "vscode:publish": "vsce publish",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "release": "scripts/release.sh"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
