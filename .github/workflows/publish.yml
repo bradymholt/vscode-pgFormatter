@@ -49,12 +49,12 @@ jobs:
           path: ~/.npm/_logs      
       - name: Create a Release
         id: create-release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.push.outputs.tag-name }}
           generate_release_notes: true
       - name: Comment on PRs with link to release they are included in
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         env:
           RELEASE_ID: ${{ steps.create-release.outputs.id }}
         with:
