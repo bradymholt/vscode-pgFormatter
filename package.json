@@ -50,8 +50,8 @@
           "pgsql"
         ],
         "extensions": [
-          "sql",
-          "pgsql"
+          ".sql",
+          ".pgsql"
         ]
       },
       {
@@ -61,9 +61,16 @@
           "Postgres"
         ],
         "extensions": [
-          "sql",
-          "pgsql"
+          ".sql",
+          ".pgsql"
         ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "pgFormatter.open-output",
+        "title": "Show Output",
+        "category": "pgFormatter"
       }
     ],
     "configuration": {
@@ -137,7 +144,7 @@
         },
         "pgFormatter.typeCase": {
           "type": "string",
-          "default": ".lowercase",
+          "default": "lowercase",
           "enum": [
             "unchanged",
             "lowercase",
