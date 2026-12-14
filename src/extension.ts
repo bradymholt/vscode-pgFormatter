@@ -95,7 +95,7 @@ export async function provideDocumentFormattingEdits(
       // check for ignore text
 
       const text = document.getText();
-      let config = vscode.workspace.getConfiguration("pgFormatter", vscode.window.activeTextEditor.document.uri);
+      let config = vscode.workspace.getConfiguration("pgFormatter", document.uri);
 
       let formattedText = getFormattedText(text, config, options);
       if (formattedText && formattedText.length > 0) {

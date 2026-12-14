@@ -126,4 +126,15 @@ select id, first_name from people
 
     assert.strictEqual(edits.length, 0);
   });
+
+  test("formatting without an active editor", async () => {
+    assert.strictEqual(vscode.window.activeTextEditor, undefined);
+    let edits = await extension.provideDocumentFormattingEdits(
+      mockupDocument("select id from people"),
+      <extension.FormattingOptions>{ tabSize: 4 },
+      null
+    );
+
+    assert.strictEqual(edits.length, 1);
+  });
 });
