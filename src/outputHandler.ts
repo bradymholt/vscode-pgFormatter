@@ -1,10 +1,8 @@
 import {
   Disposable,
   OutputChannel,
-  TextEditor,
   commands,
-  window,
-  languages
+  window
 } from "vscode";
 
 let outputChannel: OutputChannel;

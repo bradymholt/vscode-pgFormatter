@@ -198,7 +198,8 @@
     "pretest": "npm run compile",
     "test": "vscode-test",
     "vscode:prepublish": "npm run compile",
-    "vscode:publish": "vsce publish"
+    "vscode:publish": "vsce publish",
+    "lint": "eslint src"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
@@ -207,8 +208,10 @@
     "@vscode/test-cli": "^0.0.16",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.17.0",
     "mocha": "^12.0.3",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
     "psqlformat": "^1.33.0"

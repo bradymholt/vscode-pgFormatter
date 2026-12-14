@@ -10,7 +10,7 @@ import { mockupDocument } from "../util";
 
 suite("Extension Tests", () => {
   test("Formatting SQL", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       "select id, first_name from people",
       <extension.WorkspaceConfiguration>{},
       <extension.FormattingOptions>{}
@@ -28,7 +28,7 @@ FROM
   });
 
   test("size", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       "select id, first_name from people",
       <any>{ spaces: 3 },
       <extension.FormattingOptions>{ tabSize: 8 }
@@ -46,7 +46,7 @@ FROM
   });
 
   test("maxLength", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       `-- This is a really long comment that we do not expect to be truncated`,
       <extension.WorkspaceConfiguration>(<any>{ maxLength: 80 }),
       <extension.FormattingOptions>{}
@@ -59,7 +59,7 @@ FROM
   });
 
   test("tabSize from VSCode workspace", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       "select id, first_name from people",
       <extension.WorkspaceConfiguration>{},
       <extension.FormattingOptions>{ tabSize: 8 }
@@ -77,7 +77,7 @@ FROM
   });
 
   test("insertSpaces: true from VSCode workspace", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       "select id, first_name from people",
       <extension.WorkspaceConfiguration>{},
       <extension.FormattingOptions>{ insertSpaces: true }
@@ -95,7 +95,7 @@ FROM
   });
 
   test("insertSpaces: false from VSCode workspace", () => {
-    let output = extension.getFormattedText(
+    const output = extension.getFormattedText(
       "select id, first_name from people",
       <extension.WorkspaceConfiguration>{},
       <extension.FormattingOptions>{ insertSpaces: false }
@@ -113,12 +113,12 @@ FROM
   });
 
   test("ignoring a file", async () => {
-    let document = mockupDocument(`\
+    const document = mockupDocument(`\
 -- pgFormatter-ignore
 
 select id, first_name from people
 `);
-    let edits = await extension.provideDocumentFormattingEdits(
+    const edits = await extension.provideDocumentFormattingEdits(
       document,
       <extension.FormattingOptions>{ tabSize: 8 },
       null
@@ -129,7 +129,7 @@ select id, first_name from people
 
   test("formatting without an active editor", async () => {
     assert.strictEqual(vscode.window.activeTextEditor, undefined);
-    let edits = await extension.provideDocumentFormattingEdits(
+    const edits = await extension.provideDocumentFormattingEdits(
       mockupDocument("select id from people"),
       <extension.FormattingOptions>{ tabSize: 4 },
       null
