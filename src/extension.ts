@@ -71,13 +71,10 @@ export function getFormattedText(
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+  const selector = [{ language: "sql" }, { language: "pgsql" }, { language: "postgres" }];
   context.subscriptions.push(
-    vscode.languages.registerDocumentFormattingEditProvider(
-      [{ language: "sql" }, { language: "pgsql" }, { language: "postgres" }],
-      {
-        provideDocumentFormattingEdits,
-      }
-    ),
+    vscode.languages.registerDocumentFormattingEditProvider(selector, { provideDocumentFormattingEdits }),
+    vscode.languages.registerDocumentRangeFormattingEditProvider(selector, { provideDocumentRangeFormattingEdits }),
     setupOutputHandler()
   );
 }
@@ -87,25 +84,44 @@ export async function provideDocumentFormattingEdits(
   options: vscode.FormattingOptions,
   _token: vscode.CancellationToken
 ): Promise<vscode.TextEdit[]> {
-  const edits: vscode.TextEdit[] = [];
+  return formatEdits(document, options);
+}
 
-  if (document.lineCount >= 1) {
-    const firstLine = document.lineAt(0);
-    if (firstLine.text.indexOf("pgFormatter-ignore") == -1) {
-      // check for ignore text
+export function provideDocumentRangeFormattingEdits(
+  document: vscode.TextDocument,
+  range: vscode.Range,
+  options: vscode.FormattingOptions
+): vscode.TextEdit[] {
+  return formatEdits(document, options, range);
+}
 
-      const text = document.getText();
-      const config = vscode.workspace.getConfiguration("pgFormatter", document.uri);
-
-      const formattedText = getFormattedText(text, config, options);
-      if (formattedText && formattedText.length > 0) {
-        // Do not replace if formatted is empty
-        edits.push(vscode.TextEdit.replace(fullDocumentRange(document), formattedText));
-      }
-    }
+function formatEdits(
+  document: vscode.TextDocument,
+  options: vscode.FormattingOptions,
+  range?: vscode.Range
+): vscode.TextEdit[] {
+  if (!document.lineCount || document.lineAt(0).text.includes("pgFormatter-ignore")) {
+    return [];
   }
 
-  return edits;
+  const text = document.getText(range);
+  if (range && !text.trim()) {
+    return [];
+  }
+  const config = vscode.workspace.getConfiguration("pgFormatter", document.uri);
+  const formatted = getFormattedText(text, config, options);
+  if (!formatted?.trim()) {
+    return [];
+  }
+  if (!range) {
+    return [vscode.TextEdit.replace(fullDocumentRange(document), formatted)];
+  }
+
+  // pg_format emits trailing newlines for a file. Keep the selection's
+  // original boundary whitespace so adjacent SQL stays separated.
+  const replacement = text.slice(0, text.length - text.trimStart().length)
+    + formatted.trim() + text.slice(text.trimEnd().length);
+  return [vscode.TextEdit.replace(range, replacement)];
 }
 
 // this method is called when your extension is deactivated
