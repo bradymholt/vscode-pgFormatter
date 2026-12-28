@@ -15,6 +15,7 @@ A Visual Studio Code extension that formats PostgreSQL SQL, using the Perl based
 
 * Supports keywords from SQL-92, SQL-99, SQL-2003, SQL-2008, SQL-2011 and PostgreSQL specifics keywords
 * Provides configuration to control formatting style
+* Select a SQL statement and run **Format Selection** to format just that statement. The first-line `pgFormatter-ignore` directive also applies to selections.
 
 ## Installation
 

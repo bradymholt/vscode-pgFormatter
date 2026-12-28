@@ -10,6 +10,24 @@ import { substituteVariables } from "../../configUtilities";
 // import * as myExtension from '../../extension';
 
 suite("Extension Tests", () => {
+  test("preserves whitespace at both ends of the selection", () => {
+    const document = mockupDocument("  select 1;\n");
+    const range = new vscode.Range(0, 0, 1, 0);
+    const edits = extension.provideDocumentRangeFormattingEdits(document, range, { tabSize: 2, insertSpaces: true });
+    assert.strictEqual(edits.length, 1);
+    assert.ok(edits[0].range.isEqual(range));
+    assert.strictEqual(edits[0].newText.replace(/\r\n/g, "\n"), "  SELECT\n  1;\n");
+  });
+
+  test("skips ignored files and whitespace-only selections", () => {
+    const options = { tabSize: 2, insertSpaces: true };
+    for (const content of ["-- pgFormatter-ignore\nselect 1;", "   "]) {
+      const document = mockupDocument(content);
+      const range = new vscode.Range(0, 0, 0, 3);
+      assert.deepStrictEqual(extension.provideDocumentRangeFormattingEdits(document, range, options), []);
+    }
+  });
+
   test("Formatting SQL", () => {
     const output = extension.getFormattedText(
       "select id, first_name from people",
